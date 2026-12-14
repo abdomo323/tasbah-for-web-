@@ -247,10 +247,12 @@ h1 .lg{width:44px;height:44px;object-fit:contain;flex:none;filter:drop-shadow(0 
 </style>
 <style>
 #auth{position:fixed;inset:0;z-index:9000;overflow:auto;direction:ltr;display:flex;padding:24px;background:radial-gradient(120% 90% at 15% 0%,#2d1b69 0%,#0b0a1a 62%)}
-#auth.off,#auth [hidden]{display:none!important}
+#auth{transition:opacity .5s,visibility 0s}
+#auth.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s,visibility 0s .5s}
+#auth [hidden]{display:none!important}
 #auth .card2{margin:auto;width:min(1080px,100%);min-height:min(680px,calc(100vh - 48px));display:grid;grid-template-columns:1fr 1fr;border-radius:28px;overflow:hidden;border:1px solid rgba(240,171,252,.16);box-shadow:0 40px 120px rgba(0,0,0,.6)}
 #auth .photo{position:relative;direction:rtl;background:linear-gradient(160deg,#1d5d3b,#0b0a1a);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:32px;color:#fff}
-#auth .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 14s ease-out both}
+#auth .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;animation:kb 14s ease-out both}
 #auth .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,26,.5) 0%,rgba(11,10,26,0) 35%,rgba(11,10,26,.9) 100%)}
 #auth .photo>*:not(img){position:relative;z-index:1}
 #auth .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
@@ -292,6 +294,13 @@ h1 .lg{width:44px;height:44px;object-fit:contain;flex:none;filter:drop-shadow(0 
 @media(hover:hover){#auth button.main:hover{filter:brightness(1.12)}#auth .alt button:hover{border-color:var(--pink)}}
 #auth .shake{animation:shakeX .55s cubic-bezier(.36,.07,.19,.97)}
 #auth .flash{animation:redFlash .9s ease-out}
+#auth .skel{display:grid;gap:12px;margin-top:6px}
+#auth .skel .sq{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#auth .skel i,#auth .skel b{display:block;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(110deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.2) 48%,rgba(255,255,255,.05) 66%) 0 0/250% 100%;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.25);animation:shim 1.6s linear infinite}
+#auth .skel i{height:92px}#auth .skel b{height:58px}
+#auth .skel i:nth-child(2),#auth .skel b:nth-of-type(2){animation-delay:.18s}#auth .skel i:nth-child(3),#auth .skel b:nth-of-type(3){animation-delay:.36s}
+@keyframes shim{from{background-position:100% 0}to{background-position:-100% 0}}
+#auth .photo img.ok{opacity:1}
 @keyframes kb{from{transform:scale(1.1)}to{transform:scale(1)}}
 @keyframes shakeX{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(5px)}30%,50%,70%{transform:translateX(-10px)}40%,60%{transform:translateX(10px)}}
 @keyframes redFlash{0%{box-shadow:inset 0 0 0 0 rgba(251,113,133,0)}25%{box-shadow:inset 0 0 140px 0 rgba(251,113,133,.28)}100%{box-shadow:inset 0 0 0 0 rgba(251,113,133,0)}}
@@ -306,7 +315,7 @@ h1 .lg{width:44px;height:44px;object-fit:contain;flex:none;filter:drop-shadow(0 
 <div id="auth">
   <div class="card2">
     <section class="photo">
-      <img src="https://images.unsplash.com/photo-1589807423862-f2cc21149b12?auto=format&fit=crop&w=1400&q=80" alt="" referrerpolicy="no-referrer" onerror="this.remove()">
+      <img id="a-img" alt="" referrerpolicy="no-referrer" decoding="sync">
       <div class="brand"><i class="fa-solid fa-seedling"></i>متابع العادات</div>
       <div>
         <div class="caps">
@@ -324,6 +333,7 @@ h1 .lg{width:44px;height:44px;object-fit:contain;flex:none;filter:drop-shadow(0 
         <h2>أهلًا بعودتك</h2>
         <p class="lead">سجّل دخولك وكمّل سلسلتك من حيث وقفت.</p>
         <p id="a-msg" role="status" aria-live="polite">جاري التحميل…</p>
+        <div id="a-skel" class="skel" aria-hidden="true"><div class="sq"><i></i><i></i><i></i></div><b></b><b></b><b></b></div>
         <div id="a-form" class="box" hidden>
           <label class="fld"><i class="fa-regular fa-user ic"></i><span>اسم المستخدم</span><input id="a-user" type="text" inputmode="email" placeholder="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
           <label class="fld pw"><i class="fa-solid fa-lock ic"></i><span>كلمة المرور</span><input id="a-pass" type="password" placeholder="password" autocomplete="current-password"><button type="button" class="eye" id="a-eye" aria-label="إظهار كلمة المرور"><i class="fa-solid fa-eye"></i></button></label>
@@ -339,6 +349,13 @@ h1 .lg{width:44px;height:44px;object-fit:contain;flex:none;filter:drop-shadow(0 
     </main>
   </div>
 </div>
+<script>(function(){var im=document.getElementById('a-img'),U='https://images.unsplash.com/photo-1589807423862-f2cc21149b12?auto=format&fit=crop&w=1400&q=80',K='auth_photo_v1',c=null;
+im.onload=function(){im.classList.add('ok')};im.onerror=function(){im.remove()};
+try{c=localStorage.getItem(K)}catch(e){}
+if(c){im.src=c;return}
+im.src=U;   // أول مرة بس: تتحمّل من النت وتتخزّن على الجهاز، وبعدها بتظهر فورًا
+try{fetch(U,{mode:'cors'}).then(function(r){return r.blob()}).then(function(b){var f=new FileReader();f.onload=function(){try{localStorage.setItem(K,f.result)}catch(e){}};f.readAsDataURL(b)}).catch(function(){})}catch(e){}
+})();</script>
 <script>(function(){var g=document.getElementById('auth'),c=g.querySelectorAll('.cap'),d=g.querySelectorAll('.dots button'),i=0,t;
 function show(n){i=(n+c.length)%c.length;c.forEach(function(e,k){e.classList.toggle('on',k===i)});d.forEach(function(e,k){e.classList.toggle('on',k===i)})}
 function loop(){clearInterval(t);t=setInterval(function(){if(g.classList.contains('off')){clearInterval(t);return}show(i+1)},5500)}
@@ -636,9 +653,10 @@ function loadLocal(){
   try{todos=JSON.parse(LS.getItem('habit_tracker_v3_todo_data'))||[]}catch(e){todos=[]}
 }
 // مزامنة لحظية: أي تعديل من أي جهاز يظهر فورًا على باقي الأجهزة
-function load(){
+function load(ready){
+  const fin=()=>{if(ready){const r=ready;ready=null;r()}};
   loadLocal();renderAll();   // عرض آخر بيانات محفوظة فورًا
-  if(!db){setSync(OFFMSG,'#fbbf24');return}
+  if(!db){setSync(OFFMSG,'#fbbf24');fin();return}
   setSync(isOff()?OFFMSG:'✅ تم الرفع',isOff()?'#fbbf24':'#34d399');
   const t=setTimeout(()=>setSync(OFFMSG,'#fbbf24'),8000);
   userRef().onSnapshot(doc=>{
@@ -650,12 +668,12 @@ function load(){
       if(!md.hasPendingWrites&&!md.fromCache&&!saving)save();
       if(doc.exists&&!habits.length&&!todos.length){const d=doc.data();habits=d.habits||[];todos=d.todoItems||[]}
       if(doc.exists)tApplyCloud(doc.data());
-      renderAll();return;
+      renderAll();fin();return;
     }
     if(doc.exists){const d=doc.data();habits=d.habits||[];todos=d.todoItems||[];saveLocal();tApplyCloud(d)}
     else if(habits.length||todos.length){save()}   // أول مرة: ارفع البيانات الموجودة على الجهاز
-    renderAll();
-  },err=>{clearTimeout(t);console.warn(err);setSync(isOff()||err.code==='unavailable'?OFFMSG:'⚠️ تعذر الاتصال بالسحابة حاليًا','#fbbf24')});
+    renderAll();fin();
+  },err=>{clearTimeout(t);console.warn(err);fin();setSync(isOff()||err.code==='unavailable'?OFFMSG:'⚠️ تعذر الاتصال بالسحابة حاليًا','#fbbf24')});
 }
 window.addEventListener('online',()=>{try{if(!db&&!sessionStorage.getItem('rl')){sessionStorage.setItem('rl','1');location.reload();return}}catch(e){}setSync('🌐 عاد الاتصال ✅');if(isDirty())save();if(typeof tDirty!=='undefined'&&tDirty)tCloud()});
 window.addEventListener('offline',()=>setSync(OFFMSG,'#fbbf24'));
@@ -1357,6 +1375,7 @@ tLoad();$('tm-pg').style.strokeDasharray=CIRC;tmChips();tmRenderLog();alRender()
 /* ---------- تسجيل الدخول ---------- */
 (()=>{
   const gate=$('auth'),mel=$('a-msg'),msg=t=>{mel.textContent=t;mel.classList.remove('err')};
+  const busy=b=>{$('a-skel').hidden=!b};
   const rerun=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
   function fail(t,fields){
     mel.textContent=t;rerun(mel,'err');
@@ -1365,7 +1384,7 @@ tLoad();$('tm-pg').style.strokeDasharray=CIRC;tmChips();tmRenderLog();alRender()
     if(fields[0])$(fields[0]).focus();
   }
   ['a-user','a-pass'].forEach(id=>$(id).addEventListener('input',()=>$(id).closest('.fld').classList.remove('bad')));
-  if(!window.firebase||!firebase.auth){msg('تعذر الاتصال. افتح النت وحدّث الصفحة.');if(UID)gate.classList.add('off');return}
+  if(!window.firebase||!firebase.auth){msg('تعذر الاتصال. افتح النت وحدّث الصفحة.');$('a-skel').hidden=true;if(UID)gate.classList.add('off');return}
   const auth=firebase.auth();
   const ERR={'auth/email-already-in-use':'الإيميل ده مسجل، سجل دخول','auth/invalid-credential':'اسم المستخدم أو كلمة المرور غلط','auth/invalid-login-credentials':'اسم المستخدم أو كلمة المرور غلط','auth/wrong-password':'اسم المستخدم أو كلمة المرور غلط','auth/user-not-found':'اسم المستخدم أو كلمة المرور غلط','auth/network-request-failed':'مافي إنترنت','auth/too-many-requests':'محاولات كتيرة، جرب بعد شوية'};
   const isMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -1401,7 +1420,12 @@ tLoad();$('tm-pg').style.strokeDasharray=CIRC;tmChips();tmRenderLog();alRender()
     const week=String(Math.floor(Date.now()/6048e5));
     userRef().collection('backups').doc(week).set(data).catch(()=>{});
   }
-  function start(){gate.classList.add('off');load()}
+  function start(){
+    busy(true);$('a-form').hidden=true;msg('جاري تحضير بياناتك…');
+    let opened=false;const show=()=>{if(opened)return;opened=true;gate.classList.add('off')};
+    setTimeout(show,8000);   // لو النت بطيء جدًا ما نعلّقش على الشاشة
+    load(show);              // نفتح التطبيق بعد أول استلام للبيانات من السحابة
+  }
   const OLD=['habit_tracker_v3_user_data','habit_tracker_v3_todo_data','tasbih_v1','tasbih_prefs','tm_v1','habit_hide_done'];
   const hasOld=()=>!localStorage.getItem('legacy_claimed')&&OLD.slice(0,3).some(k=>{const v=localStorage.getItem(k);return v&&v.length>2});
 
@@ -1409,17 +1433,17 @@ tLoad();$('tm-pg').style.strokeDasharray=CIRC;tmChips();tmRenderLog();alRender()
     const synced=!!LS.getItem('synced');
     if(synced){start();userRef().get({source:'server'}).then(d=>{if(d.exists)backup(d.data())}).catch(()=>{});return}
     // أول دخول على الجهاز ده: لازم نجيب بيانات السحابة قبل أي تعديل عشان ما تتمسح
-    msg('جاري تحميل بياناتك…');$('a-form').hidden=true;
+    msg('جاري تحميل بياناتك…');busy(true);$('a-form').hidden=true;
     let doc;
     try{doc=await userRef().get({source:'server'})}
-    catch(e){msg(e.code==='permission-denied'?'قواعد Firestore لسه ما اتظبطت':'محتاج إنترنت أول مرة. حدّث الصفحة.');return}
+    catch(e){busy(false);msg(e.code==='permission-denied'?'قواعد Firestore لسه ما اتظبطت':'محتاج إنترنت أول مرة. حدّث الصفحة.');return}
     const done=()=>{LS.setItem('synced','1');location.reload()};
     if(doc.exists){
       const d=doc.data();backup(d);
       if(d.timerJson)LS.setItem('tm_v1',d.timerJson);
       done();
     }else if(hasOld()){
-      msg('لقينا بيانات قديمة على الجهاز ده. تنقلها لحسابك؟');$('a-old').hidden=false;
+      msg('لقينا بيانات قديمة على الجهاز ده. تنقلها لحسابك؟');busy(false);$('a-old').hidden=false;
       $('a-yes').onclick=()=>{
         OLD.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)LS.setItem(k,v)});
         LS.setItem('habit_dirty','1');localStorage.setItem('legacy_claimed','1');done();
@@ -1434,7 +1458,7 @@ tLoad();$('tm-pg').style.strokeDasharray=CIRC;tmChips();tmRenderLog();alRender()
       if(id)localStorage.setItem('auth_uid',id);else localStorage.removeItem('auth_uid');
       location.reload();return;
     }
-    if(!user){msg('');$('a-form').hidden=false;return}
+    if(!user){msg('');busy(false);$('a-form').hidden=false;return}
     open();
   });
 })();
